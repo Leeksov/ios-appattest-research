@@ -1,5 +1,17 @@
 # 02. Keys and storage
 
+```mermaid
+stateDiagram-v2
+    [*] --> Created: generateKey<br/>SEP ref key, aa:…:rk, au:…
+    Created --> Attested: attestKey accepted by Apple<br/>aa:…:ct = 0
+    Created --> Created: generateAssertion<br/>"Key not yet attested"
+    Attested --> Attested: generateAssertion<br/>counter + 1
+    Attested --> Attested: attestKey<br/>"Key already used, cannot be reattested"
+    Created --> [*]: app removed<br/>cleanup job
+    Attested --> [*]: app removed<br/>cleanup job
+```
+
+
 ## Key generation (17.2.1, live)
 
 ```
@@ -19,6 +31,21 @@ The private key exists only inside the SEP. What is stored is the reference-key 
 ## Keychain layout
 
 Access group `com.apple.appattest.identities`. All hashes are base64 SHA-256 of UTF-8 strings.
+
+```mermaid
+flowchart LR
+    U["appUUID"] -->|SHA-256| HU["H(appUUID)"]
+    E["env: d"] --> L
+    A["TEAMID.bundle.id"] -->|SHA-256| HA["H(appID)"]
+    K["keyId (base64)"] -->|SHA-256| HK["H(keyId)"]
+    HU --> L["aa:H(appUUID)d:H(appID):H(keyId)"]
+    HA --> L
+    HK --> L
+    L --> RK[":rk → ref-key blob"]
+    L --> CT[":ct → counter"]
+    HA --> AU["au:H(appID) → appUUID"]
+```
+
 
 | Label | Class | Content |
 |---|---|---|

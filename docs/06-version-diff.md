@@ -1,5 +1,12 @@
 # 06. Version differences
 
+```mermaid
+flowchart LR
+    V17["17.2.1<br/>C/ObjC AppAttestInternal<br/>UA …-77 devicecheckd<br/>leaf ~11 months"] --> V26["26.0.1<br/>Swift rewrite<br/>UA names the app · x-apple-client-appid<br/>+ Image4Manifest · leaf 3 days"]
+    V26 --> V27["27.3 beta 2 / beta 3<br/>authData extensions<br/>(validation category, bundle version, CDHash)<br/>clientSDKVersionToken · AAC"]
+```
+
+
 ## 17.2.1 → 26.0.1 (live on both)
 
 | Area | 17.2.1 | 26.0.1 |

@@ -1,5 +1,25 @@
 # 01. Client and daemon
 
+```mermaid
+flowchart TB
+    subgraph APP["App process"]
+        S["DCAppAttestService<br/>(public, type 0)"] --> C["DCAppAttestController"]
+        P["DCAppAttestServicePriv<br/>(type 1)"] --> C
+        C <-->|"appUUID<br/>suite com.apple.AppAttest.client"| UD[("NSUserDefaults")]
+    end
+    C -->|"NSXPC com.apple.devicecheckd<br/>appAttestationCreateKey / AttestKey / Assert"| H
+    subgraph DAEMON["devicecheckd"]
+        H["DCClientHandler<br/>audit token of the connection"] --> API["AppAttest_AppAttestation_*"]
+        subgraph AAI["AppAttestInternal"]
+            API --> K1["SPI + entitlement checks"] --> K2["IsEligibleApplication"] --> K3["environment from signing"] --> K4["app ID from entitlements / bundle record"] --> OP["operation"]
+        end
+    end
+    OP --> CTK["ctkd → SEP"]
+    OP --> KC[("keychain<br/>com.apple.appattest.identities")]
+    OP --> NET["register.appattest.apple.com"]
+```
+
+
 ## In the app process: `DeviceCheck.framework`
 
 `DCAppAttestService` is a thin wrapper. Each public method forwards to `DCAppAttestController` with `teamIdentifier = nil`:

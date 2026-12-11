@@ -35,6 +35,25 @@ x-apple-client-appid: TEAMID.bundle.id                                          
 
 The connection uses certificate pinning (`PinnedUrlDelegate`, `AttestationManager.URLDelegate`), switchable with defaults `AAADisablePinning`.
 
+```mermaid
+flowchart TB
+    subgraph BODY["JSON body (signed: header 'signature', app key)"]
+        AD["authenticatorData<br/>rpIdHash · flags · counter 0 · AAGUID · credId · COSE key"]
+        CDH["clientDataHash"]
+        META["appID · environment · requestOrigin · chipIDECID"]
+        subgraph ATT["attUIKtoBIK (XML plist)"]
+            RKC["RKCertification<br/>SEP: UIK attests app key<br/>encrypted to Apple"]
+            subgraph PROPS["RKProperties (signed: RKPropertiesSignature, app key)"]
+                P1["AppID · RKCertificationPub = app key"]
+                P2["UniqueChipID · ChipID · BoardId · SerialNumber"]
+                P3["SIKPub · UIKPub"]
+                P4["FWImage4Manifest · Image4Manifest (26.x)"]
+                P5["OIDSToInclude 8.5 / 8.7 / 8.2 · Validity"]
+            end
+        end
+    end
+```
+
 ## JSON body
 
 | Key | Content |

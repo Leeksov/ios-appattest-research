@@ -15,6 +15,19 @@ Strict-Transport-Security, x-content-type-options, x-frame-options, x-xss-protec
 
 On 26.0.1 the request goes through Swift async `URLSession` and the response is consumed internally; its content was recovered from the attestation object returned to the app (same certificates and receipt).
 
+```mermaid
+flowchart TB
+    subgraph X5C["attStmt.x5c"]
+        LEAF["leaf: OU=AAA Certification<br/>key = app key<br/>8.2 nonce · 8.5 key props · 8.7 OS props"] --> CA1["Apple App Attestation CA 1"] --> ROOT["Apple App Attestation Root CA<br/>(not included)"]
+    end
+    subgraph REC["attStmt.receipt (CMS)"]
+        PAY["payload: appID · leaf · clientHash · token · ATTEST · environment · dates"]
+        SIG["Application Attestation Fraud Receipt Signing"] --> I5["Apple Application Integration CA 5 - G1"] --> G3["Apple Root CA - G3"]
+        SIG -. signs .-> PAY
+    end
+    PAY -. "field 3" .-> LEAF
+```
+
 ## Leaf certificate
 
 | | 17.2.1 | 26.0.1 |
